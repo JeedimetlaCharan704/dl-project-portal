@@ -1,0 +1,7 @@
+{
+  "name": "dl-project-portal",
+  "version": "1.0.0",
+  "description": "Deep Learning Subject Project & Report Submission Portal",
+  "main": "api/submissions.js",
+  "dependencies": {}
+}

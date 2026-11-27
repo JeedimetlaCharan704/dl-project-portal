@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deep Learning Subject | Project & Report Submission Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-violet-500 selection:text-white">
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-gradient-to-r from-violet-900 via-indigo-900 to-slate-900 border-b border-violet-800/40 px-4 py-2 text-center text-xs text-violet-200">
+    <span>🧠 <strong>Deep Learning Subject Submission Portal</strong> &bull; Upload Project Reports, Notebooks (Colab), Models & Datasets</span>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-gradient-to-tr from-violet-600 to-indigo-600 rounded-xl shadow-lg shadow-violet-500/20 text-white">
+          <i data-lucide="cpu" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            Deep Learning Project Hub
+            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30">Academic 2026</span>
+          </h1>
+          <p class="text-xs text-slate-400">Reports &bull; Colab Notebooks &bull; Model Architectures &bull; Performance Metrics</p>
+        </div>
+      </div>
+      
+      <!-- Submissions Counter -->
+      <div class="flex items-center gap-3 bg-slate-800/80 px-4 py-2 rounded-xl border border-slate-700/60 shadow-inner">
+        <div class="text-right">
+          <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Reports Submitted</div>
+          <div class="text-sm font-bold text-violet-300"><span id="headerCount">0</span> Submissions</div>
+        </div>
+        <div class="w-16 bg-slate-700 rounded-full h-2 overflow-hidden">
+          <div id="progressBar" class="bg-gradient-to-r from-violet-500 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="bg-slate-900/60 backdrop-blur border-b border-slate-800/80 sticky top-[73px] z-20">
+    <div class="max-w-7xl mx-auto px-4 flex gap-4">
+      <button id="tabFeedBtn" onclick="switchTab('feed')"
+        class="py-3.5 px-4 font-semibold text-sm border-b-2 border-violet-500 text-violet-400 flex items-center gap-2 transition">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        <span>Class DL Directory (<span id="tabCount">0</span>)</span>
+      </button>
+      <button id="tabSubmitBtn" onclick="switchTab('submit')"
+        class="py-3.5 px-4 font-semibold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition">
+        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+        <span>Submit Your DL Project</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 py-8 w-full flex-1">
+
+    <!-- ==================== TAB 1: CLASS DL DIRECTORY ==================== -->
+    <div id="tabFeed" class="space-y-6">
+      
+      <!-- Filter & Search Toolbar -->
+      <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 shadow-xl flex flex-col md:flex-row justify-between items-center gap-3">
+        <div class="relative w-full md:w-96">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          <input type="text" id="searchInput" placeholder="Search by name, roll no, model (YOLO, BERT), dataset..."
+            class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500 transition">
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <select id="domainFilter" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500">
+            <option value="ALL">All DL Domains</option>
+            <option value="Computer Vision (CNNs, Vision Transformers, YOLO)">Computer Vision</option>
+            <option value="NLP & Transformers (BERT, LLMs, Sentiment)">NLP & Transformers</option>
+            <option value="Generative AI & Diffusion Models (GANs, VAEs)">Generative AI & GANs</option>
+            <option value="Audio, Speech & Multimodal DL">Audio & Multimodal</option>
+            <option value="Time Series & Recurrent Networks (LSTM, GRU)">Time Series & RNNs</option>
+            <option value="Healthcare & Medical Imaging DL">Medical Imaging DL</option>
+            <option value="Reinforcement Learning & Deep RL">Deep RL</option>
+            <option value="Other / Interdisciplinary DL">Other DL</option>
+          </select>
+
+          <button onclick="exportToCSV()" class="px-3.5 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Export CSV</span>
+          </button>
+
+          <button onclick="fetchSubmissions()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold flex items-center gap-1 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Feed Grid -->
+      <div id="submissionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-16 bg-slate-900/40 rounded-2xl border border-dashed border-slate-800 p-8">
+        <div class="w-16 h-16 bg-violet-950/60 text-violet-400 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-violet-800/40">
+          <i data-lucide="network" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-200">No Deep Learning Submissions Found</h3>
+        <p class="text-sm text-slate-400 mt-1 max-w-sm mx-auto">Be the first to submit your project report and notebook links!</p>
+        <button onclick="switchTab('submit')" class="mt-4 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold rounded-xl shadow-lg shadow-violet-600/20 transition">
+          Submit Project Report
+        </button>
+      </div>
+
+    </div>
+
+
+    <!-- ==================== TAB 2: SUBMIT DL PROJECT ==================== -->
+    <div id="tabSubmit" class="hidden max-w-3xl mx-auto">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        
+        <div class="mb-6 pb-4 border-b border-slate-800 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-5 h-5 text-violet-400"></i>
+              Deep Learning Project Submission
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Submit your architecture, performance metrics, Colab link, and report</p>
+          </div>
+          <span class="text-[11px] px-2.5 py-1 bg-violet-500/10 text-violet-300 font-semibold rounded-lg border border-violet-500/20">
+            No Login Required
+          </span>
+        </div>
+
+        <form id="dlForm" class="space-y-6">
+
+          <!-- 1. Student Info -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-violet-400 mb-3 flex items-center gap-1.5">
+              <i data-lucide="user-check" class="w-3.5 h-3.5"></i> 1. Student / Team Details
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name / Lead Name <span class="text-rose-400">*</span></label>
+                <input type="text" id="studentName" required placeholder="e.g. Charan Reddy"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Roll Number / Student ID <span class="text-rose-400">*</span></label>
+                <input type="text" id="rollNo" required placeholder="e.g. 21B91A0501"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 uppercase focus:outline-none focus:ring-2 focus:ring-violet-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Branch & Section</label>
+                <input type="text" id="branch" placeholder="e.g. CSE (AIML) - Sec A"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp / Contact Number</label>
+                <input type="tel" id="phone" placeholder="e.g. 9876543210"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500">
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Team Members (if group project)</label>
+                <input type="text" id="teamMembers" placeholder="e.g. Rahul (21B91A0502), Sneha (21B91A0503)"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500">
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Project & Deep Learning Specs -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-violet-400 mb-3 flex items-center gap-1.5">
+              <i data-lucide="brain-circuit" class="w-3.5 h-3.5"></i> 2. Deep Learning Model Specifications
+            </h3>
+
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Project Title <span class="text-rose-400">*</span></label>
+                  <input type="text" id="projectTitle" required placeholder="e.g. Real-Time Brain Tumor Segmentation using U-Net and ResNet-50"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">DL Domain</label>
+                  <select id="dlDomain" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    <option value="Computer Vision (CNNs, Vision Transformers, YOLO)">Computer Vision</option>
+                    <option value="NLP & Transformers (BERT, LLMs, Sentiment)">NLP & Transformers</option>
+                    <option value="Generative AI & Diffusion Models (GANs, VAEs)">Generative AI & GANs</option>
+                    <option value="Audio, Speech & Multimodal DL">Audio & Multimodal</option>
+                    <option value="Time Series & Recurrent Networks (LSTM, GRU)">Time Series & RNNs</option>
+                    <option value="Healthcare & Medical Imaging DL">Medical Imaging DL</option>
+                    <option value="Reinforcement Learning & Deep RL">Deep RL</option>
+                    <option value="Other / Interdisciplinary DL">Other DL</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Model Architecture / Backbone <span class="text-rose-400">*</span></label>
+                  <input type="text" id="modelArchitecture" required placeholder="e.g. ResNet50 + U-Net / YOLOv11 / ViT"
+                    class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Framework</label>
+                  <select id="framework" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    <option value="PyTorch">PyTorch</option>
+                    <option value="TensorFlow / Keras">TensorFlow / Keras</option>
+                    <option value="Hugging Face Transformers">Hugging Face</option>
+                    <option value="JAX / Flax">JAX / Flax</option>
+                    <option value="FastAI / Other">FastAI / Other</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Dataset Name & Source</label>
+                  <input type="text" id="datasetName" placeholder="e.g. BraTS 2023 (Kaggle)"
+                    class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Key Performance Metrics (Accuracy, Loss, F1)</label>
+                <input type="text" id="metrics" placeholder="e.g. Test Accuracy: 96.8% | Dice Score: 0.92 | Val Loss: 0.08"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500">
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Links (Colab, GitHub, Demo) -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-violet-400 mb-3 flex items-center gap-1.5">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i> 3. Project Links (Notebooks & Code)
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-amber-300 mb-1">Google Colab / Kaggle Link <span class="text-rose-400">*</span></label>
+                <input type="url" id="colabLink" required placeholder="https://colab.research.google.com/..."
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">GitHub Repository Link</label>
+                <input type="url" id="githubLink" placeholder="https://github.com/username/project"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Hugging Face / Demo Link</label>
+                <input type="url" id="demoLink" placeholder="https://huggingface.co/spaces/..."
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500">
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Abstract, Methodology & Report Upload -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-violet-400 mb-3 flex items-center gap-1.5">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> 4. Abstract & Report File
+            </h3>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Project Abstract (Problem & Motivation)</label>
+                <textarea id="abstractText" rows="3" placeholder="Explain the problem statement, why deep learning is applied, and your key contributions..."
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Model Architecture & Training Details</label>
+                <textarea id="methodologyText" rows="3" placeholder="Batch size, epochs, optimizer (Adam/SGD), learning rate schedule, loss function (Cross-Entropy/Dice)..."
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+              </div>
+
+              <!-- File Upload -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Upload Deep Learning Subject Report (PDF / DOCX / PPT)</label>
+                <div class="border-2 border-dashed border-slate-700 hover:border-violet-400 rounded-xl p-5 text-center cursor-pointer transition bg-slate-950/60"
+                     onclick="document.getElementById('fileInput').click()">
+                  <i data-lucide="file-up" class="w-8 h-8 text-violet-400 mx-auto mb-1"></i>
+                  <p id="fileLabel" class="text-xs font-semibold text-slate-200">Click to attach Project Report (PDF, Word, or PPT)</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Maximum file size: 15MB</p>
+                  <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.ppt,.pptx" class="hidden" onchange="handleFileSelected(this)">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-3">
+            <button type="submit" id="submitBtn"
+              class="w-full py-3.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold text-sm rounded-xl shadow-lg shadow-violet-600/25 transition flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Publish Deep Learning Project & Report</span>
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start border-b border-slate-800 pb-3">
+        <div>
+          <span id="modalDomain" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/30 mb-1 inline-block"></span>
+          <h3 id="modalTitle" class="text-lg font-bold text-white"></h3>
+          <p id="modalStudent" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <!-- Architecture & Metrics Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-950 p-3.5 rounded-xl border border-slate-800/80 text-xs">
+          <div>
+            <div class="text-slate-400 text-[10px] uppercase font-bold">Architecture</div>
+            <div id="modalArch" class="font-semibold text-slate-200 mt-0.5"></div>
+          </div>
+          <div>
+            <div class="text-slate-400 text-[10px] uppercase font-bold">Framework</div>
+            <div id="modalFramework" class="font-semibold text-slate-200 mt-0.5"></div>
+          </div>
+          <div>
+            <div class="text-slate-400 text-[10px] uppercase font-bold">Dataset</div>
+            <div id="modalDataset" class="font-semibold text-slate-200 mt-0.5"></div>
+          </div>
+          <div class="col-span-2 sm:col-span-3 pt-2 border-t border-slate-800/60">
+            <div class="text-slate-400 text-[10px] uppercase font-bold">Performance Metrics</div>
+            <div id="modalMetrics" class="font-mono text-emerald-400 text-xs mt-0.5"></div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-1">Abstract</h4>
+          <p id="modalAbstract" class="text-slate-300 bg-slate-950 p-3.5 rounded-xl whitespace-pre-wrap leading-relaxed text-xs border border-slate-800/80"></p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-1">Methodology & Training</h4>
+          <p id="modalMethodology" class="text-slate-300 bg-slate-950 p-3.5 rounded-xl whitespace-pre-wrap leading-relaxed text-xs border border-slate-800/80"></p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2">
+          <a id="modalColabBtn" href="#" target="_blank" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded-lg text-xs font-semibold border border-amber-500/30 transition">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i> Open Colab Notebook
+          </a>
+          <a id="modalGithubBtn" href="#" target="_blank" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold border border-slate-700 transition">
+            <i data-lucide="github" class="w-3.5 h-3.5"></i> GitHub Repo
+          </a>
+          <a id="modalDemoBtn" href="#" target="_blank" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 rounded-lg text-xs font-semibold border border-indigo-500/30 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Live Demo / Space
+          </a>
+          <a id="modalReportBtn" href="#" target="_blank" download class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-xs font-semibold shadow transition">
+            <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Download Report
+          </a>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-800 pt-3 flex justify-end">
+        <button onclick="closeModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 border border-slate-700 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-sm">
+      <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+      <span id="toastMsg">Notification message</span>
+    </div>
+  </div>
+
+  <footer class="bg-slate-900 border-t border-slate-800 py-4 text-center text-xs text-slate-400">
+    <p>Deep Learning Subject Project & Lab Submission System &bull; Powered by Vercel &bull; 2026</p>
+  </footer>
+
+  <script>
+    let submissions = [];
+    let selectedFileBase64 = null;
+    let selectedFileName = null;
+
+    function switchTab(tab) {
+      const tabFeed = document.getElementById('tabFeed');
+      const tabSubmit = document.getElementById('tabSubmit');
+      const tabFeedBtn = document.getElementById('tabFeedBtn');
+      const tabSubmitBtn = document.getElementById('tabSubmitBtn');
+
+      if (tab === 'feed') {
+        tabFeed.classList.remove('hidden');
+        tabSubmit.classList.add('hidden');
+        tabFeedBtn.className = 'py-3.5 px-4 font-semibold text-sm border-b-2 border-violet-500 text-violet-400 flex items-center gap-2 transition';
+        tabSubmitBtn.className = 'py-3.5 px-4 font-semibold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition';
+      } else {
+        tabSubmit.classList.remove('hidden');
+        tabFeed.classList.add('hidden');
+        tabSubmitBtn.className = 'py-3.5 px-4 font-semibold text-sm border-b-2 border-violet-500 text-violet-400 flex items-center gap-2 transition';
+        tabFeedBtn.className = 'py-3.5 px-4 font-semibold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition';
+      }
+      lucide.createIcons();
+    }
+
+    function handleFileSelected(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        if (file.size > 15 * 1024 * 1024) {
+          showToast('File too large! Max 15MB allowed.', true);
+          input.value = '';
+          return;
+        }
+        selectedFileName = file.name;
+        document.getElementById('fileLabel').textContent = 'Selected: ' + file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          selectedFileBase64 = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    async function fetchSubmissions() {
+      try {
+        const res = await fetch('/api/submissions');
+        const data = await res.json();
+        if (data.success) {
+          submissions = data.submissions || [];
+          updateCounts();
+          renderFeed();
+        }
+      } catch (err) {
+        console.error('Fetch error:', err);
+      }
+    }
+
+    function updateCounts() {
+      const count = submissions.length;
+      document.getElementById('headerCount').textContent = count;
+      document.getElementById('tabCount').textContent = count;
+      const pct = Math.min(100, Math.round((count / 30) * 100));
+      document.getElementById('progressBar').style.width = pct + '%';
+    }
+
+    function renderFeed() {
+      const grid = document.getElementById('submissionsGrid');
+      const empty = document.getElementById('emptyState');
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const domainFilter = document.getElementById('domainFilter').value;
+
+      const filtered = submissions.filter(item => {
+        const matchesDomain = domainFilter === 'ALL' || item.dlDomain === domainFilter;
+        const matchesSearch = 
+          (item.studentName || '').toLowerCase().includes(search) ||
+          (item.rollNo || '').toLowerCase().includes(search) ||
+          (item.projectTitle || '').toLowerCase().includes(search) ||
+          (item.modelArchitecture || '').toLowerCase().includes(search) ||
+          (item.datasetName || '').toLowerCase().includes(search) ||
+          (item.teamMembers || '').toLowerCase().includes(search);
+        return matchesDomain && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map((sub, idx) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg hover:border-violet-500/50 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="mono px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">
+                ${sub.rollNo}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                ${sub.framework || 'PyTorch'}
+              </span>
+            </div>
+
+            <h3 class="font-bold text-white text-sm mb-1 line-clamp-2">${sub.projectTitle}</h3>
+            <p class="text-xs text-slate-400 mb-3">${sub.studentName} &bull; ${sub.branch || 'CSE (AIML)'}</p>
+
+            <div class="bg-slate-950 p-3 rounded-xl mb-3 text-xs border border-slate-800/80 space-y-1.5">
+              <div class="flex justify-between items-center text-slate-300">
+                <span class="text-[10px] uppercase font-bold text-slate-500">Model:</span>
+                <span class="font-semibold text-violet-300 truncate max-w-[150px]">${sub.modelArchitecture || 'N/A'}</span>
+              </div>
+              ${sub.metrics ? `
+              <div class="flex justify-between items-center text-slate-300">
+                <span class="text-[10px] uppercase font-bold text-slate-500">Metrics:</span>
+                <span class="font-mono text-emerald-400 truncate max-w-[150px] text-[11px]">${sub.metrics}</span>
+              </div>` : ''}
+              ${sub.datasetName ? `
+              <div class="flex justify-between items-center text-slate-400">
+                <span class="text-[10px] uppercase font-bold text-slate-500">Dataset:</span>
+                <span class="truncate max-w-[150px] text-[11px]">${sub.datasetName}</span>
+              </div>` : ''}
+            </div>
+
+            <p class="text-xs text-slate-400 line-clamp-2 mb-3 leading-relaxed">
+              ${sub.abstractText || '<span class="italic text-slate-500">See attached report for abstract.</span>'}
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              ${sub.colabLink ? `
+                <a href="${sub.colabLink}" target="_blank" title="Colab Notebook" class="p-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 rounded-lg text-xs font-semibold border border-amber-500/20">
+                  <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                </a>
+              ` : ''}
+              ${sub.githubLink ? `
+                <a href="${sub.githubLink}" target="_blank" title="GitHub Repo" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold">
+                  <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                </a>
+              ` : ''}
+              ${sub.fileUrl ? `
+                <a href="${sub.fileUrl}" target="_blank" download title="Download Report" class="p-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-lg text-xs font-semibold border border-emerald-500/20">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                </a>
+              ` : ''}
+            </div>
+
+            <button onclick="openModal(${submissions.indexOf(sub)})"
+              class="px-3 py-1.5 bg-violet-600/20 hover:bg-violet-600/30 text-violet-300 border border-violet-500/30 rounded-lg text-xs font-semibold transition">
+              Details
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function openModal(index) {
+      const sub = submissions[index];
+      if (!sub) return;
+
+      document.getElementById('modalDomain').textContent = sub.dlDomain || 'Deep Learning';
+      document.getElementById('modalTitle').textContent = sub.projectTitle;
+      document.getElementById('modalStudent').textContent = `${sub.studentName} (${sub.rollNo}) • ${sub.branch} • Team: ${sub.teamMembers || 'Individual'}`;
+      document.getElementById('modalArch').textContent = sub.modelArchitecture || 'N/A';
+      document.getElementById('modalFramework').textContent = sub.framework || 'PyTorch';
+      document.getElementById('modalDataset').textContent = sub.datasetName || 'N/A';
+      document.getElementById('modalMetrics').textContent = sub.metrics || 'Not specified';
+      document.getElementById('modalAbstract').textContent = sub.abstractText || 'No text abstract provided.';
+      document.getElementById('modalMethodology').textContent = sub.methodologyText || 'No methodology text provided.';
+
+      const colabBtn = document.getElementById('modalColabBtn');
+      if (sub.colabLink) {
+        colabBtn.href = sub.colabLink;
+        colabBtn.classList.remove('hidden');
+      } else {
+        colabBtn.classList.add('hidden');
+      }
+
+      const gitBtn = document.getElementById('modalGithubBtn');
+      if (sub.githubLink) {
+        gitBtn.href = sub.githubLink;
+        gitBtn.classList.remove('hidden');
+      } else {
+        gitBtn.classList.add('hidden');
+      }
+
+      const demoBtn = document.getElementById('modalDemoBtn');
+      if (sub.demoLink) {
+        demoBtn.href = sub.demoLink;
+        demoBtn.classList.remove('hidden');
+      } else {
+        demoBtn.classList.add('hidden');
+      }
+
+      const reportBtn = document.getElementById('modalReportBtn');
+      if (sub.fileUrl) {
+        reportBtn.href = sub.fileUrl;
+        reportBtn.classList.remove('hidden');
+      } else {
+        reportBtn.classList.add('hidden');
+      }
+
+      document.getElementById('detailModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMsg.textContent = msg;
+      if (isError) {
+        toastIcon.className = 'w-5 h-5 text-rose-400';
+      } else {
+        toastIcon.className = 'w-5 h-5 text-emerald-400';
+      }
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 4000);
+    }
+
+    function exportToCSV() {
+      if (submissions.length === 0) {
+        showToast('No submissions to export!', true);
+        return;
+      }
+      const headers = ['Roll No', 'Name', 'Branch', 'Phone', 'Team Members', 'Title', 'DL Domain', 'Model Architecture', 'Framework', 'Dataset', 'Metrics', 'Colab Link', 'GitHub Link', 'Demo Link', 'Report File URL', 'Date'];
+      const escape = s => '"' + String(s || '').replace(/"/g, '""').replace(/\n/g, ' ') + '"';
+      const rows = submissions.map(s => [
+        escape(s.rollNo),
+        escape(s.studentName),
+        escape(s.branch),
+        escape(s.phone),
+        escape(s.teamMembers),
+        escape(s.projectTitle),
+        escape(s.dlDomain),
+        escape(s.modelArchitecture),
+        escape(s.framework),
+        escape(s.datasetName),
+        escape(s.metrics),
+        escape(s.colabLink),
+        escape(s.githubLink),
+        escape(s.demoLink),
+        escape(s.fileUrl),
+        escape(new Date(s.submittedAt).toLocaleString())
+      ].join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `DL_Project_Submissions_${Date.now()}.csv`);
+      link.click();
+    }
+
+    // Form submission
+    const form = document.getElementById('dlForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        studentName: document.getElementById('studentName').value,
+        rollNo: document.getElementById('rollNo').value,
+        branch: document.getElementById('branch').value,
+        phone: document.getElementById('phone').value,
+        teamMembers: document.getElementById('teamMembers').value,
+        projectTitle: document.getElementById('projectTitle').value,
+        dlDomain: document.getElementById('dlDomain').value,
+        modelArchitecture: document.getElementById('modelArchitecture').value,
+        framework: document.getElementById('framework').value,
+        datasetName: document.getElementById('datasetName').value,
+        metrics: document.getElementById('metrics').value,
+        colabLink: document.getElementById('colabLink').value,
+        githubLink: document.getElementById('githubLink').value,
+        demoLink: document.getElementById('demoLink').value,
+        abstractText: document.getElementById('abstractText').value,
+        methodologyText: document.getElementById('methodologyText').value,
+        fileData: selectedFileBase64,
+        fileName: selectedFileName
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="animate-spin mr-2">⏳</span> Uploading to DL Portal...`;
+
+      try {
+        const res = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          showToast('Deep Learning project submitted successfully!');
+          form.reset();
+          selectedFileBase64 = null;
+          selectedFileName = null;
+          document.getElementById('fileLabel').textContent = 'Click to attach Project Report (PDF, Word, or PPT)';
+          await fetchSubmissions();
+          switchTab('feed');
+        } else {
+          showToast(data.message || 'Error submitting project.', true);
+        }
+      } catch (err) {
+        showToast('Connection error. Please try again.', true);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Publish Deep Learning Project & Report</span>`;
+        lucide.createIcons();
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderFeed);
+    document.getElementById('domainFilter').addEventListener('change', renderFeed);
+
+    // Initial load
+    fetchSubmissions();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
