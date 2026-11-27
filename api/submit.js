@@ -24,16 +24,8 @@ module.exports = async (req, res) => {
       phone,
       teamMembers,
       projectTitle,
-      dlDomain,
-      modelArchitecture,
-      framework,
-      datasetName,
-      metrics,
-      colabLink,
-      githubLink,
-      demoLink,
       abstractText,
-      methodologyText,
+      projectLink,
       fileData,
       fileName
     } = body;
@@ -41,7 +33,7 @@ module.exports = async (req, res) => {
     if (!studentName || !rollNo || !projectTitle) {
       return res.status(400).json({
         success: false,
-        message: 'Student Name, Roll Number, and Project Title are required.'
+        message: 'Name, Roll Number, and Project Title are required.'
       });
     }
 
@@ -55,7 +47,7 @@ module.exports = async (req, res) => {
     let fileUrl = null;
     let savedFileName = null;
 
-    // 1. Upload report document to GitHub if attached
+    // 1. Upload report document if attached
     if (fileData && fileName) {
       const cleanRoll = rollNo.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase();
       const cleanName = `${cleanRoll}_${Date.now()}_${fileName.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
@@ -78,12 +70,10 @@ module.exports = async (req, res) => {
       if (fileUploadRes.ok) {
         fileUrl = `https://github.com/${GITHUB_REPO}/raw/main/uploads/${cleanName}`;
         savedFileName = fileName;
-      } else {
-        console.warn('File upload warning:', await fileUploadRes.text());
       }
     }
 
-    // 2. Fetch existing submissions.json & SHA
+    // 2. Fetch current submissions.json & SHA
     const getRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/data/submissions.json`, {
       headers: {
         'Authorization': `Bearer ${GITHUB_TOKEN}`,
@@ -106,33 +96,25 @@ module.exports = async (req, res) => {
       }
     }
 
-    // 3. Construct new DL submission
+    // 3. Construct simplified submission record
     const newSubmission = {
       id: 'DL-' + Date.now().toString(36).toUpperCase(),
       submittedAt: new Date().toISOString(),
       studentName: studentName.trim(),
       rollNo: rollNo.trim().toUpperCase(),
-      branch: (branch || 'CSE (AIML)').trim(),
+      branch: (branch || 'CSE').trim(),
       phone: (phone || '').trim(),
       teamMembers: (teamMembers || '').trim(),
       projectTitle: projectTitle.trim(),
-      dlDomain: (dlDomain || 'Computer Vision').trim(),
-      modelArchitecture: (modelArchitecture || 'CNN / Transformer').trim(),
-      framework: (framework || 'PyTorch').trim(),
-      datasetName: (datasetName || '').trim(),
-      metrics: (metrics || '').trim(),
-      colabLink: (colabLink || '').trim(),
-      githubLink: (githubLink || '').trim(),
-      demoLink: (demoLink || '').trim(),
       abstractText: (abstractText || '').trim(),
-      methodologyText: (methodologyText || '').trim(),
+      projectLink: (projectLink || '').trim(),
       fileUrl: fileUrl,
       fileName: savedFileName
     };
 
     currentList.unshift(newSubmission);
 
-    // 4. Commit updated submissions.json to GitHub
+    // 4. Update submissions.json on GitHub
     const updatedContentBase64 = Buffer.from(JSON.stringify(currentList, null, 2), 'utf8').toString('base64');
 
     const updateRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/data/submissions.json`, {
@@ -144,7 +126,7 @@ module.exports = async (req, res) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        message: `Add DL submission: ${newSubmission.studentName} (${newSubmission.rollNo})`,
+        message: `Add submission: ${newSubmission.studentName} (${newSubmission.rollNo})`,
         content: updatedContentBase64,
         sha: currentSha
       })
@@ -157,7 +139,7 @@ module.exports = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: 'Deep Learning project and report successfully submitted!',
+      message: 'Project and report submitted successfully!',
       submission: newSubmission,
       totalCount: currentList.length
     });
