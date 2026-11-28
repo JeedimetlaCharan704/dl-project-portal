@@ -158,13 +158,22 @@
               class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
 
-          <!-- Row 5: Project Link (Optional, No *) -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">
-              Project Link (Colab / GitHub / Drive / Demo) <span class="text-slate-400 font-normal">(Optional)</span>
-            </label>
-            <input type="url" id="projectLink" placeholder="https://colab.research.google.com/... or https://github.com/..."
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <!-- Row 5: Live App & GitHub Links (2 Columns) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                Live Web App / Vercel Link <span class="text-slate-400 font-normal">(Optional)</span>
+              </label>
+              <input type="url" id="projectLink" placeholder="https://aegis-vault-blush.vercel.app"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                GitHub Repository Link <span class="text-slate-400 font-normal">(Optional)</span>
+              </label>
+              <input type="url" id="githubLink" placeholder="https://github.com/JeedimetlaCharan704/AegisVault"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
           </div>
 
           <!-- Row 6: Report File Upload -->
@@ -219,7 +228,10 @@
 
         <div class="flex flex-wrap gap-2 pt-1">
           <a id="modalLinkBtn" href="#" target="_blank" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold border border-indigo-200 transition">
-            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open Project Link
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Live Vercel App
+          </a>
+          <a id="modalGithubBtn" href="#" target="_blank" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-semibold border border-slate-300 transition">
+            <i data-lucide="github" class="w-3.5 h-3.5"></i> GitHub Repo
           </a>
           <a id="modalReportBtn" href="#" target="_blank" download class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow transition">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Report
@@ -362,19 +374,24 @@
             ` : ''}
           </div>
 
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2">
-              ${sub.fileUrl ? `
-                <a href="${sub.fileUrl}" target="_blank" download class="inline-flex items-center gap-1 font-semibold text-emerald-600 hover:underline">
-                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Report
-                </a>
-              ` : ''}
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
               ${sub.projectLink ? `
-                <a href="${sub.projectLink}" target="_blank" class="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline">
-                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Link
+                <a href="${sub.projectLink}" target="_blank" class="inline-flex items-center gap-1 font-semibold text-indigo-700 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-lg border border-indigo-200 transition">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Live App
                 </a>
               ` : ''}
-              ${!sub.fileUrl && !sub.projectLink ? '<span class="text-slate-400">No attachments</span>' : ''}
+              ${sub.githubLink ? `
+                <a href="${sub.githubLink}" target="_blank" class="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-lg border border-slate-300 transition">
+                  <i data-lucide="github" class="w-3.5 h-3.5"></i> GitHub
+                </a>
+              ` : ''}
+              ${sub.fileUrl ? `
+                <a href="${sub.fileUrl}" target="_blank" download class="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-lg border border-emerald-200 transition">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i> PDF Report
+                </a>
+              ` : ''}
+              ${!sub.fileUrl && !sub.projectLink && !sub.githubLink ? '<span class="text-slate-400">No attachments</span>' : ''}
             </div>
 
             <button onclick="openModal(${submissions.indexOf(sub)})"
@@ -403,6 +420,14 @@
         linkBtn.classList.remove('hidden');
       } else {
         linkBtn.classList.add('hidden');
+      }
+
+      const githubBtn = document.getElementById('modalGithubBtn');
+      if (sub.githubLink) {
+        githubBtn.href = sub.githubLink;
+        githubBtn.classList.remove('hidden');
+      } else {
+        githubBtn.classList.add('hidden');
       }
 
       const reportBtn = document.getElementById('modalReportBtn');
@@ -444,7 +469,7 @@
         showToast('No submissions to export!', true);
         return;
       }
-      const headers = ['Roll No', 'Name', 'Branch', 'Team Members', 'Project Title', 'Abstract', 'Project Link', 'Report File URL', 'Date'];
+      const headers = ['Roll No', 'Name', 'Branch', 'Team Members', 'Project Title', 'Abstract', 'Live App Link', 'GitHub Repo', 'Report File URL', 'Date'];
       const escape = s => '"' + String(s || '').replace(/"/g, '""').replace(/\n/g, ' ') + '"';
       const rows = submissions.map(s => [
         escape(s.rollNo),
@@ -454,6 +479,7 @@
         escape(s.projectTitle),
         escape(s.abstractText),
         escape(s.projectLink),
+        escape(s.githubLink),
         escape(s.fileUrl),
         escape(new Date(s.submittedAt).toLocaleString())
       ].join(','));
@@ -482,6 +508,7 @@
         projectTitle: document.getElementById('projectTitle').value,
         abstractText: document.getElementById('abstractText').value,
         projectLink: document.getElementById('projectLink').value,
+        githubLink: document.getElementById('githubLink').value,
         fileData: selectedFileBase64,
         fileName: selectedFileName
       };

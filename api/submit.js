@@ -26,6 +26,7 @@ module.exports = async (req, res) => {
       projectTitle,
       abstractText,
       projectLink,
+      githubLink,
       fileData,
       fileName
     } = body;
@@ -108,6 +109,7 @@ module.exports = async (req, res) => {
       projectTitle: projectTitle.trim(),
       abstractText: (abstractText || '').trim(),
       projectLink: (projectLink || '').trim(),
+      githubLink: (githubLink || '').trim(),
       fileUrl: fileUrl,
       fileName: savedFileName
     };
